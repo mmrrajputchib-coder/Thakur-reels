@@ -28,8 +28,15 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int selectedIndex = 0;
+  final PageController pageController = PageController();
 
-  final tabs = ['Home', 'Explore', 'Upload', 'Likes', 'Profile'];
+  final List<String> tabs = [
+    'Home',
+    'Explore',
+    'Upload',
+    'Likes',
+    'Profile',
+  ];
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -49,23 +56,32 @@ class _HomePageState extends State<HomePage> {
               padding: EdgeInsets.all(18),
               child: Text(
                 'Upload Video',
-                style: TextStyle(color: Colors.amber, fontSize: 22),
+                style: TextStyle(
+                  color: Colors.amber,
+                  fontSize: 22,
+                ),
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.video_library, color: Colors.amber),
+              leading: const Icon(
+                Icons.video_library,
+                color: Colors.amber,
+              ),
               title: const Text('Select Video'),
               onTap: () {
                 Navigator.pop(context);
-                showMessage('Gallery connection will be added later.');
+                showMessage('Video gallery will be connected later.');
               },
             ),
             ListTile(
-              leading: const Icon(Icons.videocam, color: Colors.amber),
+              leading: const Icon(
+                Icons.videocam,
+                color: Colors.amber,
+              ),
               title: const Text('Record Video'),
               onTap: () {
                 Navigator.pop(context);
-                showMessage('Camera connection will be added later.');
+                showMessage('Camera will be connected later.');
               },
             ),
           ],
@@ -84,13 +100,122 @@ class _HomePageState extends State<HomePage> {
           style: TextStyle(color: Colors.amber),
         ),
         content: const Text(
-          'Secure messaging will be connected later.',
-          style: TextStyle(color: Colors.white),
+          'Secure chat will be connected later.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildReel(int index) {
+    return Container(
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFF29200A),
+                  Colors.black,
+                  Color(0xFF171717),
+                ],
+              ),
+            ),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.play_circle_fill,
+                  color: Colors.amber,
+                  size: 85,
+                ),
+                const SizedBox(height: 15),
+                Text(
+                  'REEL ${index + 1}',
+                  style: const TextStyle(
+                    color: Colors.amber,
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Video player coming soon',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 85,
+            bottom: 25,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '@thakur_reels',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  'Welcome to Thakur Reels #${index + 1}',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 15,
+            bottom: 30,
+            child: Column(
+              children: [
+                IconButton(
+                  onPressed: () => showMessage('Like feature coming soon'),
+                  icon: const Icon(
+                    Icons.favorite,
+                    color: Colors.amber,
+                    size: 32,
+                  ),
+                ),
+                const Text('Like'),
+                const SizedBox(height: 15),
+                IconButton(
+                  onPressed: showChat,
+                  icon: const Icon(
+                    Icons.comment,
+                    color: Colors.amber,
+                    size: 30,
+                  ),
+                ),
+                const Text('Chat'),
+                const SizedBox(height: 15),
+                IconButton(
+                  onPressed: () => showMessage('Share feature coming soon'),
+                  icon: const Icon(
+                    Icons.share,
+                    color: Colors.amber,
+                    size: 30,
+                  ),
+                ),
+                const Text('Share'),
+              ],
+            ),
           ),
         ],
       ),
@@ -114,36 +239,29 @@ class _HomePageState extends State<HomePage> {
         actions: [
           IconButton(
             onPressed: showChat,
-            icon: const Icon(Icons.chat, color: Colors.amber),
+            icon: const Icon(
+              Icons.chat,
+              color: Colors.amber,
+            ),
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.play_circle_fill,
-              color: Colors.amber,
-              size: 90,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              tabs[selectedIndex],
-              style: const TextStyle(
-                color: Colors.amber,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
+      body: selectedIndex == 0
+          ? PageView.builder(
+              controller: pageController,
+              scrollDirection: Axis.vertical,
+              itemCount: 10,
+              itemBuilder: (context, index) => buildReel(index),
+            )
+          : Center(
+              child: Text(
+                tabs[selectedIndex],
+                style: const TextStyle(
+                  color: Colors.amber,
+                  fontSize: 28,
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Welcome to Thakur Reels',
-              style: TextStyle(color: Colors.white70),
-            ),
-          ],
-        ),
-      ),
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: Colors.black,
         selectedItemColor: Colors.amber,
@@ -151,8 +269,11 @@ class _HomePageState extends State<HomePage> {
         type: BottomNavigationBarType.fixed,
         currentIndex: selectedIndex,
         onTap: (index) {
+          if (index == 2) {
+            showUpload();
+            return;
+          }
           setState(() => selectedIndex = index);
-          if (index == 2) showUpload();
         },
         items: const [
           BottomNavigationBarItem(
